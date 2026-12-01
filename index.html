@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARQ Protocol Simulator - Go-Back-N & Selective Repeat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Left Control Panel -->
+        <div class="control-panel">
+            <h1>ARQ Simulator</h1>
+            
+            <div class="control-section">
+                <h3>Configuration</h3>
+                
+                <div class="control-group">
+                    <label for="totalFrames" title="How many frames to send in total">Total Frames:</label>
+                    <input type="number" id="totalFrames" min="1" max="20" value="8" title="How many frames to send in total">
+                </div>
+                
+                <div class="control-group">
+                    <label for="windowSize" title="How many frames can be in flight">Window Size:</label>
+                    <input type="number" id="windowSize" min="1" max="20" value="4" title="How many frames can be in flight">
+                </div>
+                
+                <div class="control-group">
+                    <label for="timeout" title="How long the sender waits before retransmitting">Timeout (seconds):</label>
+                    <input type="number" id="timeout" min="0.5" max="10" step="0.5" value="3" title="How long the sender waits before retransmitting">
+                </div>
+                
+                <div class="control-group">
+                    <label for="lossProb" title="Chance that a sent frame gets lost">Frame Loss Probability:</label>
+                    <div class="slider-container">
+                        <input type="range" id="lossProb" min="0" max="100" value="0" title="Chance that a sent frame gets lost">
+                        <span id="lossProbValue">0%</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="protocol" title="Pick the ARQ strategy">Protocol:</label>
+                    <select id="protocol" title="Pick the ARQ strategy">
+                        <option value="gbn">Go-Back-N</option>
+                        <option value="sr">Selective Repeat</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Controls</h3>
+                <div class="button-group">
+                    <button id="playBtn" class="btn btn-play">▶ Play</button>
+                    <button id="pauseBtn" class="btn btn-pause">⏸ Pause</button>
+                    <button id="stepBtn" class="btn btn-step">⊳ Step</button>
+                    <button id="resetBtn" class="btn btn-reset">⟲ Reset</button>
+                </div>
+                <div class="control-group inline-toggle">
+                    <input type="checkbox" id="slowMode" checked>
+                    <label for="slowMode" title="Slower animation and auto-pause after each ACK">Slow mode (pause on ACK)</label>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>How It Works</h3>
+                <div class="help-text">
+                    <p>1) Sender sends frames within the window.</p>
+                    <p>2) Receiver sends ACKs for received frames.</p>
+                    <p>3) On timeout, sender retransmits.</p>
+                    <p class="subtle">GBN: retransmit from base. SR: retransmit only lost frames.</p>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Legend</h3>
+                <div class="legend">
+                    <div class="legend-item"><span class="legend-swatch sent"></span>Sent/In flight</div>
+                    <div class="legend-item"><span class="legend-swatch acked"></span>ACKed</div>
+                    <div class="legend-item"><span class="legend-swatch lost"></span>Lost</div>
+                    <div class="legend-item"><span class="legend-swatch window"></span>In window</div>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>State Variables</h3>
+                <div class="state-display">
+                    <div class="state-item">
+                        <span class="state-label">Base:</span>
+                        <span id="baseValue" class="state-value">0</span>
+                    </div>
+                    <div class="state-item">
+                        <span class="state-label">Next Seq Num:</span>
+                        <span id="nextSeqValue" class="state-value">0</span>
+                    </div>
+                    <div class="state-item">
+                        <span class="state-label">Window Size:</span>
+                        <span id="windowSizeValue" class="state-value">0</span>
+                    </div>
+                    <div class="state-item">
+                        <span class="state-label">Status:</span>
+                        <span id="statusValue" class="state-value">Idle</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Sender Window</h3>
+                <div id="senderWindow" class="window-display">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Receiver Window</h3>
+                <div id="receiverWindow" class="window-display">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Status Log</h3>
+                <div id="statusLog" class="status-log">
+                    <!-- Logs appear here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Visualization Panel -->
+        <div class="visualization-panel">
+            <div class="canvas-container">
+                <canvas id="simulationCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
